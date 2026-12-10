@@ -1,0 +1,5 @@
+# Build output from `taro build`
+out/
+# Left behind if `taro check` is interrupted
+.taro-check/
+.DS_Store

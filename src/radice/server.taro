@@ -1,0 +1,81 @@
+; Request dispatch for initialize-era MCP clients: initialize, ping, tools/list and
+; tools/call. Transport-independent: `handle` takes one decoded JSON-RPC message and
+; gives the response to send, or nil for a notification.
+(local json (require :./json))
+
+(export-type Tool {:name string
+                   :description string
+                   :inputSchema {[string] any}
+                   :call (-> [{[string] any}] any)})
+
+(export-type Server {:name string :version string :tools [Tool] :instructions string?})
+
+(export-type Response {[string] any})
+
+(local M {})
+
+; Newest first. initialize answers with the client's version when it is listed here,
+; and with the first entry otherwise.
+(set M.protocol_versions ["2025-11-25" "2025-06-18"])
+
+(set M.errors {:parse_error -32700
+               :invalid_request -32600
+               :method_not_found -32601
+               :invalid_params -32602
+               :internal_error -32603})
+
+(fn M.result [id: any result: any] -> Response
+  {:jsonrpc "2.0" :id id :result result})
+
+(fn M.error [id: any code: number message: string] -> Response
+  {:jsonrpc "2.0" :id (if (= id nil) json.null id) :error {: code : message}})
+
+(fn text-content [value: any] -> [any]
+  (json.array [{:type "text" :text (if (= (type value) "string") value (json.encode value))}]))
+
+(fn initialize [server: Server params: {[string] any}] -> {[string] any}
+  (local requested params.protocolVersion)
+  (var version (. M.protocol_versions 1))
+  (each [_ v (ipairs M.protocol_versions)]
+    (when (= v requested)
+      (set version v)))
+  {:protocolVersion version
+   :capabilities {:tools {}}
+   :serverInfo {:name server.name :version server.version}
+   :instructions server.instructions})
+
+(fn list-tools [server: Server] -> {[string] any}
+  {:tools (json.array (icollect [_ tool (ipairs server.tools)]
+                        {:name tool.name
+                         :description tool.description
+                         :inputSchema tool.inputSchema}))})
+
+(fn find-tool [server: Server name: any] -> Tool?
+  (var found: Tool? nil)
+  (each [_ tool (ipairs server.tools) &until found]
+    (when (= tool.name name)
+      (set found tool)))
+  found)
+
+(fn M.handle [server: Server message: any] -> Response?
+  (if (or (~= (type message) "table") (~= message.jsonrpc "2.0")
+          (~= (type message.method) "string"))
+      (M.error (and (= (type message) "table") message.id) M.errors.invalid_request
+               "Invalid Request")
+      (let [id message.id
+            params (or message.params {})]
+        (case message.method
+          "initialize" (M.result id (initialize server params))
+          "ping" (M.result id {})
+          "tools/list" (M.result id (list-tools server))
+          "tools/call" (case (find-tool server params.name)
+                         tool (let [(ok value) (pcall tool.call (or params.arguments {}))]
+                                (M.result id {:content (text-content (if ok value (tostring value)))
+                                              :isError (not ok)}))
+                         _ (M.error id M.errors.invalid_params
+                                    (.. "Unknown tool: " (tostring params.name))))
+          _ (when (~= id nil)
+              (M.error id M.errors.method_not_found
+                       (.. "Method not found: " message.method)))))))
+
+M

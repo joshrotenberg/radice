@@ -1,0 +1,140 @@
+; Compile-time helpers for defining MCP components. Import them with
+;
+;   (import-macros {: deftool} :./path/to/radice/macros)
+;
+; This file is only read by import-macros. Built as a module, it returns nil.
+
+(macros
+  (let [scalars {:string true :number true :boolean true}
+        ; A form for a JSON object built from a flat key/value array. Forms are built
+        ; with quasiquote: a hand-built form table crashes the compiler
+        ; (joshrotenberg/taro#104).
+        object (fn [kvs] `{,@kvs})
+        keyword (fn [f]
+                  (when (and (= f.kind :symbol) (= (f.value:sub 1 1) ":"))
+                    (f.value:sub 2)))
+        singleton (fn [f]
+                    (if (= f.kind :string) f.value (keyword f)))]
+    ; Defined after schema-of, which it calls and which calls it.
+    (var object-schema nil)
+    ; JSON Schema for a Taro type form, as a flat key/value array, and whether nil is
+    ; allowed (`T?`, a union with nil, `any` and `unknown`). Only literal types are understood: a macro sees syntax, not type aliases.
+    (fn schema-of [t]
+      (case t.kind
+        :string (values ["const" t.value] false)
+        :vector (do
+                  (assert-compile (= (# t.items) 1)
+                                  "deftool: an array type has one element type" t)
+                  (values ["type" "array" "items" (object (schema-of (. t.items 1)))]
+                          false))
+        :map (if (= (. t.items 1 :kind) :vector)
+                 (values ["type" "object" "additionalProperties"
+                          (object (schema-of (. t.items 2)))]
+                         false)
+                 (let [fields []]
+                   (for [i 1 (# t.items) 2]
+                     (let [key (keyword (. t.items i))]
+                       (assert-compile key "deftool: a record type needs :keyword keys"
+                                       (. t.items i))
+                       (table.insert fields {:name key :type (. t.items (+ i 1))})))
+                   (values (object-schema fields) false)))
+        :list (let [head (. t.items 1)]
+                (assert-compile (and (= head.kind :symbol) (= head.value "|"))
+                                (.. "deftool: cannot derive a JSON schema for " (view t))
+                                t)
+                (var optional false)
+                (local alternatives [])
+                (for [i 2 (# t.items)]
+                  (let [alt (. t.items i)]
+                    (if (and (= alt.kind :symbol) (= alt.value "nil"))
+                        (set optional true)
+                        (table.insert alternatives alt))))
+                (local names [])
+                (each [_ alt (ipairs alternatives)]
+                  (table.insert names (singleton alt)))
+                (if (= (# names) (# alternatives))
+                    (values ["enum" `[,@names]] optional)
+                    (= (# alternatives) 1)
+                    (let [(kvs opt) (schema-of (. alternatives 1))]
+                      (values kvs (or optional opt)))
+                    (values ["anyOf"
+                             `[,@(icollect [_ alt (ipairs alternatives)]
+                                   (object (schema-of alt)))]]
+                            optional)))
+        :symbol (let [v t.value
+                      optional (= (v:sub -1) "?")
+                      base (if optional (v:sub 1 -2) v)]
+                  (if (. scalars base) (values ["type" base] optional)
+                      (or (= base "any") (= base "unknown")) (values [] true)
+                      (keyword t) (values ["const" (keyword t)] optional)
+                      (assert-compile false
+                                      (.. "deftool: cannot derive a JSON schema for the type "
+                                          base
+                                          "; write the type out instead of an alias")
+                                      t)))
+        _ (assert-compile false (.. "deftool: cannot derive a JSON schema for " (view t)) t)))
+    ; A JSON object schema from fields of {:name :type :description}.
+    (set object-schema
+      (fn [fields]
+        (let [properties []
+              required []]
+          (each [_ field (ipairs fields)]
+            (let [(kvs optional) (schema-of field.type)]
+              (when field.description
+                (table.insert kvs "description")
+                (table.insert kvs field.description))
+              (table.insert properties field.name)
+              (table.insert properties (object kvs))
+              (when (not optional)
+                (table.insert required field.name))))
+          (local kvs ["type" "object" "properties" (object properties)])
+          (when (> (# required) 0)
+            (table.insert kvs "required")
+            (table.insert kvs `[,@required]))
+          kvs)))
+    {:deftool (fn [name description params ...]
+                "Define an MCP tool bound to `name`. Parameters are written as
+                in `fn`, each optionally followed by a description string:
+                [city: string \"City name\" days: number?]. The input schema is
+                derived from the parameter types, and parameters whose type allows
+                nil are optional."
+                (assert-compile (sym? name) "deftool: expected a tool name" name)
+                (assert-compile (= description.kind :string)
+                                "deftool: expected a description string after the name"
+                                description)
+                (assert-compile (vector? params) "deftool: expected a parameter vector"
+                                params)
+                (local args (gensym :args))
+                (local fields [])
+                (local bindings [])
+                (var i 1)
+                (while (<= i (# params.items))
+                  (let [item (. params.items i)]
+                    (assert-compile (sym? item) "deftool: expected a parameter name" item)
+                    (if (= (item.value:sub -1) ":")
+                        (let [key (item.value:sub 1 -2)
+                              ty (. params.items (+ i 1))
+                              doc (. params.items (+ i 2))]
+                          (assert-compile ty "deftool: expected a type after the parameter"
+                                          item)
+                          (local has-doc (and doc (= doc.kind :string)))
+                          (table.insert fields
+                                        {:name key :type ty :description (and has-doc doc.value)})
+                          (table.insert bindings item)
+                          (table.insert bindings ty)
+                          (table.insert bindings `(. ,args ,key))
+                          (set i (+ i (if has-doc 3 2))))
+                        (let [doc (. params.items (+ i 1))
+                              has-doc (and doc (= doc.kind :string))]
+                          (table.insert fields
+                                        {:name item.value
+                                         :type (sym :any)
+                                         :description (and has-doc doc.value)})
+                          (table.insert bindings item)
+                          (table.insert bindings `(. ,args ,item.value))
+                          (set i (+ i (if has-doc 2 1)))))))
+                `(local ,name
+                   {:name ,name.value
+                    :description ,description
+                    :inputSchema ,(object (object-schema fields))
+                    :call (fn [,args] (let [,@bindings] ,@...))}))}))

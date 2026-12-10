@@ -1,0 +1,6 @@
+{"id":1,"jsonrpc":"2.0","result":{"capabilities":{"tools":{}},"protocolVersion":"2025-06-18","serverInfo":{"name":"hello","version":"0.1.0"}}}
+{"id":2,"jsonrpc":"2.0","result":{"tools":[{"description":"Greet someone by name.","inputSchema":{"properties":{"excited":{"description":"End with an exclamation mark","type":"boolean"},"name":{"description":"Who to greet","type":"string"}},"required":["name"],"type":"object"},"name":"greet"},{"description":"Add two numbers.","inputSchema":{"properties":{"a":{"type":"number"},"b":{"type":"number"}},"required":["a","b"],"type":"object"},"name":"add"}]}}
+{"id":3,"jsonrpc":"2.0","result":{"content":[{"text":"Hello, Ada!","type":"text"}],"isError":false}}
+{"id":4,"jsonrpc":"2.0","result":{"content":[{"text":"5.5","type":"text"}],"isError":false}}
+{"error":{"code":-32700,"message":"Parse error"},"id":null,"jsonrpc":"2.0"}
+{"error":{"code":-32601,"message":"Method not found: nope"},"id":5,"jsonrpc":"2.0"}

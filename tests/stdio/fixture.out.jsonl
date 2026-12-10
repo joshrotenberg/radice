@@ -1,0 +1,11 @@
+{"id":1,"jsonrpc":"2.0","result":{"capabilities":{"tools":{}},"protocolVersion":"2025-11-25","serverInfo":{"name":"fixture","version":"0.0.1"}}}
+{"id":2,"jsonrpc":"2.0","result":{"tools":[{"description":"Always raises.","inputSchema":{"properties":{},"type":"object"},"name":"fail"},{"description":"Return the value it is given.","inputSchema":{"properties":{"value":{"description":"Any JSON value"}},"type":"object"},"name":"echo"},{"description":"Takes one parameter of each derivable type.","inputSchema":{"properties":{"anything":{},"color":{"enum":["red","green"]},"count":{"type":"number"},"either":{"anyOf":[{"type":"string"},{"type":"number"}]},"flag":{"type":"boolean"},"mode":{"const":"fast"},"point":{"properties":{"label":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"}},"required":["x","y"],"type":"object"},"scores":{"additionalProperties":{"type":"number"},"type":"object"},"tags":{"items":{"type":"string"},"type":"array"},"text":{"type":"string"}},"required":["text","flag","tags","point","scores","color","mode","either"],"type":"object"},"name":"shapes"}]}}
+{"id":3,"jsonrpc":"2.0","result":{"content":[{"text":"boom","type":"text"}],"isError":true}}
+{"id":4,"jsonrpc":"2.0","result":{"content":[{"text":"tab\tquote\"unicode é","type":"text"}],"isError":false}}
+{"id":5,"jsonrpc":"2.0","result":{"content":[{"text":"{\"a\":[1,2,{\"b\":true}]}","type":"text"}],"isError":false}}
+{"error":{"code":-32602,"message":"Unknown tool: missing"},"id":6,"jsonrpc":"2.0"}
+{"id":7,"jsonrpc":"2.0","result":{"content":[{"text":"t nil true 1 1 nil red fast 3 nil","type":"text"}],"isError":false}}
+{"id":"str-id","jsonrpc":"2.0","result":{}}
+{"error":{"code":-32600,"message":"Invalid Request"},"id":8,"jsonrpc":"2.0"}
+{"error":{"code":-32600,"message":"Invalid Request"},"id":null,"jsonrpc":"2.0"}
+{"error":{"code":-32601,"message":"Method not found: resources/list"},"id":9,"jsonrpc":"2.0"}

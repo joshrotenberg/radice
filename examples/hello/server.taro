@@ -1,0 +1,18 @@
+; A stdio MCP server with two tools. Run it with
+;
+;   taro run examples/hello/server.taro
+;
+; and send it newline-delimited JSON-RPC, or point an MCP client at that command.
+(import-macros {: deftool} :../../src/radice/macros)
+(local radice (require :../../src/radice))
+
+(deftool greet "Greet someone by name."
+         [name: string "Who to greet"
+          excited: boolean? "End with an exclamation mark"]
+         (.. "Hello, " name (if excited "!" ".")))
+
+(deftool add "Add two numbers."
+         [a: number b: number]
+         (+ a b))
+
+(radice.serve_stdio {:name "hello" :version "0.1.0" :tools [greet add]})
