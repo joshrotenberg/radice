@@ -11,6 +11,8 @@
 (export-type Tool server.Tool)
 (export-type Server server.Server)
 
+; Exported functions are snake_case: (fn M.serve-stdio ...) is rejected by the
+; compiler (joshrotenberg/taro#107), and snake_case is what Luau callers can write.
 (local M {})
 
 (set M.version "0.0.0")

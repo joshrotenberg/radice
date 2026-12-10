@@ -47,7 +47,7 @@
     (set (. done name) true)))
 
 ; A tail `case` whose branches end in calls that return () fails `taro check`
-; (joshrotenberg/taro#ISSUE_TAIL), so this ends in an explicit nil.
+; (joshrotenberg/taro#106), so this ends in an explicit nil.
 (fn main [name: string?]
   (if (= name nil)
       (each [_ t (ipairs tasks)]
@@ -89,6 +89,7 @@
   (when (> failed 0)
     (error (.. failed " transcript(s) failed") 0)))
 
+; One path per call: joshrotenberg/taro#110.
 (task :fmt "Check formatting"
       (each [_ path (ipairs ["src" "examples" "tests" "tasks.taro"])]
         (sh "taro" "fmt" "--check" path)))

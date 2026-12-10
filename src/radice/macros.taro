@@ -6,7 +6,9 @@
 
 (macros
   (let [scalars {:string true :number true :boolean true}
-        ; A form for a JSON object built from a flat key/value array.
+        ; A form for a JSON object built from a flat key/value array. Forms are built
+        ; with quasiquote: a hand-built form table crashes the compiler
+        ; (joshrotenberg/taro#104).
         object (fn [kvs] `{,@kvs})
         keyword (fn [f]
                   (when (and (= f.kind :symbol) (= (f.value:sub 1 1) ":"))
