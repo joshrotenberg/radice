@@ -1,0 +1,29 @@
+; A server for the protocol transcripts: a failing tool, an untyped parameter, and a
+; parameter of every type deftool derives a schema for.
+(import-macros {: deftool} :../../src/radice/macros)
+(local radice (require :../../src/radice))
+
+(deftool fail "Always raises."
+         []
+         (error "boom" 0))
+
+(deftool echo "Return the value it is given."
+         [value "Any JSON value"]
+         value)
+
+(deftool shapes "Takes one parameter of each derivable type."
+         [text: string
+          count: number?
+          flag: boolean
+          tags: [string]
+          point: {:x number :y number :label string?}
+          scores: {[string] number}
+          color: (| :red :green)
+          mode: :fast
+          either: (| string number)
+          anything: any]
+         (table.concat [text (tostring count) (tostring flag) (tostring (# tags)) (tostring point.x)
+                        (tostring (. scores :a)) color mode (tostring either) (tostring anything)]
+                       " "))
+
+(radice.serve_stdio {:name "fixture" :version "0.0.1" :tools [fail echo shapes]})

@@ -1,0 +1,14 @@
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"1999-01-01","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fail","arguments":{}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"echo","arguments":{"value":"tab\tquote\"unicode é"}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"echo","arguments":{"value":{"a":[1,2,{"b":true}]}}}}
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"missing","arguments":{}}}
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"shapes","arguments":{"text":"t","flag":true,"tags":["a"],"point":{"x":1,"y":2},"scores":{},"color":"red","mode":"fast","either":3,"anything":null}}}
+{"jsonrpc":"2.0","id":"str-id","method":"ping"}
+{"jsonrpc":"1.0","id":8,"method":"ping"}
+[1,2]
+
+{"jsonrpc":"2.0","method":"notifications/unknown"}
+{"jsonrpc":"2.0","id":9,"method":"resources/list"}
