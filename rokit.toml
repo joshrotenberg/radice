@@ -1,0 +1,6 @@
+# Toolchain for radice. Install with `rokit install`.
+# Taro is not listed yet: no release includes `taro check` with Lune types. Until 0.2.0,
+# build it from the commit in .github/workflows/ci.yml (see CONTRIBUTING.md).
+[tools]
+luau = "luau-lang/luau@0.749"
+lune = "lune-org/lune@0.10.4"

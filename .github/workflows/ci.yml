@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  # No Taro release includes `taro check` with Lune types yet (joshrotenberg/taro#99,
+  # due in 0.2.0), so Taro is built from this commit. Once 0.2.0 is out, add it to
+  # rokit.toml and drop this step.
+  TARO_REF: 5bf758b0590ec127b5662428e2dd3be9ba85187d
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Luau and Lune from rokit.toml
+        run: |
+          version() { sed -n "s/^$1 = \".*@\(.*\)\"/\1/p" rokit.toml; }
+          LUAU=$(version luau)
+          LUNE=$(version lune)
+          mkdir -p "$HOME/bin"
+          curl -sSfL -o luau.zip "https://github.com/luau-lang/luau/releases/download/${LUAU}/luau-ubuntu.zip"
+          curl -sSfL -o lune.zip "https://github.com/lune-org/lune/releases/download/v${LUNE}/lune-${LUNE}-linux-x86_64.zip"
+          unzip -q luau.zip -d "$HOME/bin"
+          unzip -q lune.zip -d "$HOME/bin"
+          chmod +x "$HOME/bin"/*
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Build Taro at TARO_REF
+        run: |
+          git clone -q https://github.com/joshrotenberg/taro.git "$RUNNER_TEMP/taro"
+          cd "$RUNNER_TEMP/taro"
+          git checkout -q "$TARO_REF"
+          lune run scripts/bundle.luau dist/taro.luau
+          lune build dist/taro.luau -o "$HOME/bin/taro"
+          "$HOME/bin/taro" --version
+      - name: Gates
+        run: taro run tasks.taro ci
