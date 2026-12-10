@@ -1,0 +1,21 @@
+; radice: MCP servers in Taro. Define tools with `deftool` from ./macros, then serve them:
+;
+;   (import-macros {: deftool} :./radice/macros)
+;   (local radice (require :./radice))
+;   (deftool add "Add two numbers." [a: number b: number] (+ a b))
+;   (radice.serve_stdio {:name "calc" :version "0.1.0" :tools [add]})
+(local server (require :@self/server))
+(local stdio (require :@self/stdio))
+(local json (require :@self/json))
+
+(export-type Tool server.Tool)
+(export-type Server server.Server)
+
+(local M {})
+
+(set M.version "0.0.0")
+(set M.json json)
+(set M.handle server.handle)
+(set M.serve_stdio stdio.serve)
+
+M

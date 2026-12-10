@@ -1,0 +1,26 @@
+; The stdio transport: one JSON-RPC message per line on stdin, one response per line on
+; stdout. Requests are handled one at a time, in order. Logs go to stderr.
+(local stdio (require :@lune/stdio))
+(local json (require :./json))
+(local server (require :./server))
+
+(local M {})
+
+(fn M.handle_line [srv: server.Server line: string] -> server.Response?
+  (let [(ok message) (pcall json.decode line)]
+    (if ok
+        (server.handle srv message)
+        (server.error nil server.errors.parse_error "Parse error"))))
+
+(fn M.serve [srv: server.Server]
+  "Serve `srv` until stdin closes."
+  (var line (stdio.readLine))
+  (while (~= line "")
+    (local text (line:gsub "[\r\n]+$" ""))
+    (when (~= text "")
+      (local response (M.handle_line srv text))
+      (when response
+        (stdio.write (.. (json.encode response) "\n"))))
+    (set line (stdio.readLine))))
+
+M
