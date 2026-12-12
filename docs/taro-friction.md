@@ -14,6 +14,7 @@ Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while 
 | [taro#111](https://github.com/joshrotenberg/taro/issues/111) | No way to depend on a Taro library from another project | Tooling | Examples and tests use relative paths into `src/` |
 | [taro#112](https://github.com/joshrotenberg/taro/issues/112) | The reference does not say how `name: T`, keywords and literals appear as forms in a macro | Docs | Probed with `view` and a form walker |
 | [taro#103](https://github.com/joshrotenberg/taro/issues/103) (comment) | No documented project layout or setup for a project that is not Taro itself | Docs, tooling | This repository's layout, reported on the `taro new` issue |
+| [taro#144](https://github.com/joshrotenberg/taro/issues/144) | A local bound to a table literal without an optional field is not the record type, and the diagnostic gives no reason; undocumented | Docs | `deftool` gives `:outputSchema` as `(:: nil (\| {[string] any} nil))` when a tool has none |
 | [taro#139](https://github.com/joshrotenberg/taro/issues/139) | `taro task` prints nothing for the tasks it runs, and `sh!` does not show the command, so a CI log does not say which task or command failed | Tooling | None |
 | [taro#141](https://github.com/joshrotenberg/taro/issues/141) | A `type` test on an `any` field, such as `(= (type schema.enum) "table")`, narrows it to `table`, which Luau cannot index or pass as an array; undocumented | Docs | `radice.schema` reads fields into locals before testing them, and casts the value it walks to `{[any] any}` |
 

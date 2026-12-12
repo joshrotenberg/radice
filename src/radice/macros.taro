@@ -97,7 +97,9 @@
                 in `fn`, each optionally followed by a description string:
                 [city: string \"City name\" days: number?]. The input schema is
                 derived from the parameter types, and parameters whose type allows
-                nil are optional."
+                nil are optional. An optional `-> Type` after the parameters
+                annotates the result; a record or map type also becomes the
+                tool's output schema."
                 (assert-compile (sym? name) "deftool: expected a tool name" name)
                 (assert-compile (= description.kind :string)
                                 "deftool: expected a description string after the name"
@@ -133,8 +135,33 @@
                           (table.insert bindings item)
                           (table.insert bindings `(. ,args ,item.value))
                           (set i (+ i (if has-doc 2 1)))))))
+                ; An optional result type, written as in fn: -> Type.
+                (local body [...])
+                (var result nil)
+                (when (and (sym? (. body 1)) (= (. body 1 :value) "->"))
+                  (assert-compile (. body 2) "deftool: expected a type after ->" (. body 1))
+                  (set result (. body 2))
+                  (table.remove body 1)
+                  (table.remove body 1))
+                ; The output schema: only an object type, since MCP requires
+                ; type "object" at its root.
+                (var output nil)
+                (when result
+                  (let [(kvs optional) (schema-of result)]
+                    (when (and (= (. kvs 1) "type") (= (. kvs 2) "object"))
+                      (assert-compile (not optional)
+                                      "deftool: a record result type cannot allow nil, since structured content is an object"
+                                      result)
+                      (set output (object kvs)))))
+                (local call (if result
+                                `(fn [,args] -> ,result (let [,@bindings] ,@body))
+                                `(fn [,args] (let [,@bindings] ,@body))))
+                ; Without a schema, outputSchema is a nil cast to the field's type: a
+                ; plain nil types as exactly nil, and a literal without the field is
+                ; not a Tool either.
                 `(local ,name
                    {:name ,name.value
                     :description ,description
                     :inputSchema ,(object (object-schema fields))
-                    :call (fn [,args] (let [,@bindings] ,@...))}))}))
+                    :outputSchema ,(or output `(:: nil (| {[string] any} nil)))
+                    :call ,call}))}))

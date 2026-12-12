@@ -1,5 +1,5 @@
-; A server for the protocol transcripts: a failing tool, an untyped parameter, and a
-; parameter of every type deftool derives a schema for.
+; A server for the protocol transcripts: a failing tool, an untyped parameter, a
+; parameter of every type deftool derives a schema for, and result types.
 (import-macros {: deftool} :../../src/radice/macros)
 (local radice (require :../../src/radice))
 
@@ -26,4 +26,29 @@
                         (tostring (. scores :a)) color mode (tostring either) (tostring anything)]
                        " "))
 
-(radice.serve_stdio {:name "fixture" :version "0.0.1" :tools [fail echo shapes]})
+(deftool weather "Structured weather for a city."
+         [city: string]
+         -> {:city string :temperature number :conditions (| :sunny :cloudy)}
+         {: city :temperature 21.5 :conditions :sunny})
+
+(deftool counts "Counts the letters of a word."
+         [word: string]
+         -> {[string] number}
+         (let [result: {[string] number} {}]
+           (each [letter (string.gmatch word ".")]
+             (tset result letter (+ 1 (or (. result letter) 0))))
+           result))
+
+(deftool greet "A string result: no output schema."
+         [name: string]
+         -> string
+         (.. "hello " name))
+
+(deftool broken "A result that does not match its output schema."
+         []
+         -> {:count number}
+         (:: {:count "many"} any))
+
+(radice.serve_stdio {:name "fixture"
+                     :version "0.0.1"
+                     :tools [fail echo shapes weather counts greet broken]})
