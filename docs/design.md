@@ -57,11 +57,21 @@ expands to a local `forecast` bound to a `Tool` whose `call` binds each paramete
 
 A string after a parameter's type is its `description`. Before `call`, `tools/call` checks the arguments against `inputSchema` with `radice.schema`, which understands the keywords above and ignores others. A mismatch gives a tool result with `isError: true` and a message such as `Invalid arguments: point.y is required`, as the 2025-11-25 revision specifies for input validation (SEP-1303), so the model can correct the call; the body does not run. Arguments that are not an object give JSON-RPC error -32602. A tool's result becomes one text content item: strings as they are, other values encoded as JSON. An error raised by the body becomes a result with `isError: true` and the message as text, as MCP specifies for tool errors.
 
+A result type, written after the parameters as in `fn`, annotates `call`, so `taro check` checks the body against it:
+
+```clojure
+(deftool weather "Current weather for a city."
+  [city: string]
+  -> {:city string :temperature number :conditions (| :sunny :cloudy)}
+  (fetch-weather city))
+```
+
+A record or map result type also becomes the tool's `outputSchema`, derived as the input schema is; MCP allows only `type: "object"` at its root, so other result types, such as `string`, give no `outputSchema`, and a record type that allows nil is a compile error. A tool with an output schema answers with the value as `structuredContent` and as JSON text, as the spec asks for older clients. The server must match its own schema, so a result that does not is checked with `radice.schema` and reported as `isError: true` with `Invalid result: ...`.
+
 Limits of deriving from syntax:
 
 - A macro sees forms, not types, so a type alias such as `Point` cannot be expanded. `deftool` stops with a compile error that says to write the type out. A later `defschema` macro could record shapes at compile time for `deftool` to look up.
 - Luau has no integer type, so `integer`, `minimum`, `pattern` and other keywords cannot come from a Taro type. A later option table per parameter can add them.
-- The return type is not used yet. It is the natural source for `outputSchema` and structured content.
 
 ## Protocol versions
 
@@ -72,7 +82,7 @@ The stub speaks the initialize-era revisions, `2025-11-25` and `2025-06-18`. `in
 | Phase | Work |
 | --- | --- |
 | 1, this scaffold | stdio, `initialize`, `ping`, `tools/list`, `tools/call`, `deftool` |
-| 2 | Validate arguments against the derived schema before `call` (done); `outputSchema` and structured content from return types; `notifications/cancelled`, progress and logging |
+| 2 | Validate arguments against the derived schema before `call` (done); `outputSchema` and structured content from result types (done); `notifications/cancelled`, progress and logging |
 | 3 | Resources and prompts: `defresource`, `defprompt`, `resources/list`, `resources/read`, `prompts/list`, `prompts/get` |
 | 4 | Streamable HTTP through `@lune/net`, reusing `handle` |
 | 5 | The `2026-07-28` dialect; pagination; a client |

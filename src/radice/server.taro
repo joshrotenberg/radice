@@ -8,6 +8,7 @@
 (export-type Tool {:name string
                    :description string
                    :inputSchema {[string] any}
+                   :outputSchema (| {[string] any} nil)
                    :call (-> [{[string] any}] any)})
 
 (export-type Server {:name string :version string :tools [Tool] :instructions string?})
@@ -48,10 +49,19 @@
   {:tools (json.array (icollect [_ tool (ipairs server.tools)]
                         {:name tool.name
                          :description tool.description
-                         :inputSchema tool.inputSchema}))})
+                         :inputSchema tool.inputSchema
+                         :outputSchema tool.outputSchema}))})
 
 (fn find-tool [server: Server name: any] -> Tool?
   (core.some (fn [tool: Tool] -> Tool? (if (= tool.name name) tool nil)) server.tools))
+
+; A tool with an output schema gives its result as structuredContent, and as JSON text for
+; clients that predate structured content. The server must match its schema, so a result
+; that does not is reported as a tool error.
+(fn structured [id: any output: {[string] any} value: any] -> Response
+  (case (schema.validate output value)
+    problem (M.result id {:content (text-content (.. "Invalid result: " problem)) :isError true})
+    _ (M.result id {:content (text-content value) :structuredContent value :isError false})))
 
 ; Arguments that do not match the tool's input schema give a tool error, not a protocol
 ; error, so the model can correct the call (2025-11-25, SEP-1303). Arguments that are not
@@ -63,7 +73,9 @@
         problem (M.result id {:content (text-content (.. "Invalid arguments: " problem))
                               :isError true})
         _ (let [(ok value) (pcall tool.call arguments)]
-            (M.result id {:content (text-content (if ok value (tostring value))) :isError (not ok)})))))
+            (if (or (not ok) (= nil tool.outputSchema))
+                (M.result id {:content (text-content (if ok value (tostring value))) :isError (not ok)})
+                (structured id tool.outputSchema value))))))
 
 (fn M.handle [server: Server message: any] -> Response?
   (if (or (~= (type message) "table") (~= message.jsonrpc "2.0")

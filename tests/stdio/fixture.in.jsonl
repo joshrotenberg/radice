@@ -18,3 +18,7 @@
 {"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"shapes","arguments":{"text":"t","flag":true,"tags":[],"point":{"x":1,"y":2},"scores":{"a":"x"},"color":"blue","mode":"fast","either":3}}}
 {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"shapes","arguments":{"text":"t","flag":true,"tags":[],"point":{"x":1,"y":2},"scores":{},"color":"red","mode":"slow","either":true}}}
 {"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"echo","arguments":"nope"}}
+{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"weather","arguments":{"city":"Oslo"}}}
+{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"counts","arguments":{"word":"aab"}}}
+{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"greet","arguments":{"name":"ana"}}}
+{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"broken","arguments":{}}}
