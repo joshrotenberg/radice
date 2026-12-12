@@ -1,6 +1,6 @@
 # Taro friction log
 
-Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while building radice, learning Taro only from its repository docs. Each filed item links its issue; the workaround column says what radice does until it is resolved. The log started at Taro commit `5bf758b`; CI now builds `2e0fa0f` (both after 0.1.0, before 0.2.0).
+Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while building radice, learning Taro only from its repository docs. Each filed item links its issue; the workaround column says what radice does until it is resolved. The log started at Taro commit `5bf758b`; CI now builds `c9a9b18` (both after 0.1.0, before 0.2.0).
 
 ## Filed
 
@@ -15,8 +15,6 @@ Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while 
 | [taro#112](https://github.com/joshrotenberg/taro/issues/112) | The reference does not say how `name: T`, keywords and literals appear as forms in a macro | Docs | Probed with `view` and a form walker |
 | [taro#103](https://github.com/joshrotenberg/taro/issues/103) (comment) | No documented project layout or setup for a project that is not Taro itself | Docs, tooling | This repository's layout, reported on the `taro new` issue |
 | [taro#144](https://github.com/joshrotenberg/taro/issues/144) | A local bound to a table literal without an optional field is not the record type, and the diagnostic gives no reason; undocumented | Docs | `deftool` gives `:outputSchema` as `(:: nil (\| {[string] any} nil))` when a tool has none |
-| [taro#139](https://github.com/joshrotenberg/taro/issues/139) | `taro task` prints nothing for the tasks it runs, and `sh!` does not show the command, so a CI log does not say which task or command failed | Tooling | None |
-| [taro#141](https://github.com/joshrotenberg/taro/issues/141) | A `type` test on an `any` field, such as `(= (type schema.enum) "table")`, narrows it to `table`, which Luau cannot index or pass as an array; undocumented | Docs | `radice.schema` reads fields into locals before testing them, and casts the value it walks to `{[any] any}` |
 
 ## Fixed
 
@@ -24,6 +22,8 @@ Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while 
 | --- | --- | --- |
 | [taro#105](https://github.com/joshrotenberg/taro/issues/105) | An error caught with `pcall` reported the generated Luau line under the `.taro` name | taro#134 |
 | [taro#110](https://github.com/joshrotenberg/taro/issues/110) | `taro fmt` and `taro check` took one path each | taro#119 |
+| [taro#139](https://github.com/joshrotenberg/taro/issues/139) | `taro task` printed nothing for the tasks it ran, and `sh!` did not show the command, so a CI log did not say which task or command failed | taro#140 |
+| [taro#141](https://github.com/joshrotenberg/taro/issues/141) | A `type` test on an `any` field narrows it to `table`, which fails `taro check`; undocumented. It is Luau's refinement, now in the reference's "Writing code that passes `check`", so `radice.schema` keeps reading fields into locals | taro#142 |
 | [taro#91](https://github.com/joshrotenberg/taro/issues/91), [taro#96](https://github.com/joshrotenberg/taro/issues/96) | No `taro test` and no task runner, so `tasks.taro` carried its own `task` macro. A `tasks.taro` that still defines `task` now fails with `macro task is already defined` | taro#113, taro#118 |
 
 ## Not filed
