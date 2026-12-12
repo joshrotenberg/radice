@@ -1,0 +1,110 @@
+; Checks a decoded JSON value against a JSON Schema, for the keywords that deftool derives:
+; type, items, properties, required, additionalProperties, const, enum and anyOf. Other
+; keywords are ignored, so a hand-written schema that uses them still loads.
+;
+; serde decodes [] and {} to the same empty table, so an empty table passes as either an
+; array or an object, and it decodes null as absent, so a null field reads as missing.
+(local core (require :@taro/core))
+(local json (require :./json))
+
+(local M {})
+
+; A table whose keys are exactly 1..n, including the empty table.
+(fn sequence? [t: {[any] any}] -> boolean
+  (= (core.count t) (# t)))
+
+; The JSON kind of a decoded value, for messages.
+(fn kind-of [value: any] -> string
+  (local kind (type value))
+  (if (= kind "nil") "null"
+      (= kind "table") (if (and (sequence? value) (> (# value) 0)) "array" "object")
+      kind))
+
+(fn type-matches? [expected: string value: any] -> boolean
+  (case expected
+    "array" (and (= (type value) "table") (sequence? value))
+    "object" (and (= (type value) "table") (or (= nil (next value)) (not (sequence? value))))
+    "integer" (and (= (type value) "number") (= value (math.floor value)))
+    "null" (= value nil)
+    _ (= (type value) expected)))
+
+; The type names a schema's type keyword allows: one name or an array of them.
+(fn type-names [schema: {[string] any}] -> (| [string] nil)
+  (local t schema.type)
+  (if (= (type t) "string") [t]
+      (= (type t) "table") t
+      nil))
+
+; How a schema reads in a message: "number", "\"fast\"", "one of \"a\", \"b\"".
+(fn describe [schema: {[string] any}] -> string
+  (local names (type-names schema))
+  ; Fields are read into locals before a type test: a test on schema.enum itself would
+  ; narrow it to `table`, which Luau cannot index or pass as an array.
+  (local enum schema.enum)
+  (if names (table.concat names " or ")
+      (~= schema.const nil) (json.encode schema.const)
+      (= (type enum) "table") (.. "one of " (core.join ", " (core.map json.encode enum)))
+      "a matching value"))
+
+(fn child [path: string key: string] -> string
+  (if (= path "") key (.. path "." key)))
+
+(fn problem [path: string message: string] -> string
+  (if (= path "") message (.. path ": " message)))
+
+(fn sorted-keys [t: {[any] any}] -> [string]
+  (local keys (core.map tostring (core.keys t)))
+  (table.sort keys)
+  keys)
+
+(fn check [schema: {[string] any} value: any path: string] -> string?
+  (local names (type-names schema))
+  (local enum schema.enum)
+  (local any-of schema.anyOf)
+  (var found: string? nil)
+  (if (and names (not (core.some (fn [name: string] -> boolean? (if (type-matches? name value) true nil))
+                                 names)))
+      (set found (problem path (.. "expected " (describe schema) ", got " (kind-of value))))
+      (and (~= schema.const nil) (~= value schema.const))
+      (set found (problem path (.. "expected " (json.encode schema.const))))
+      (and (= (type enum) "table") (not (core.some (fn [v: any] -> boolean? (if (= v value) true nil)) enum)))
+      (set found (problem path (.. "expected " (describe schema) ", got " (json.encode value))))
+      (and (= (type any-of) "table")
+           (not (core.some (fn [alternative: {[string] any}] -> boolean?
+                             (if (= nil (check alternative value path)) true nil))
+                           any-of)))
+      (set found (problem path (.. "expected " (core.join " or " (core.map describe any-of)) ", got "
+                                   (kind-of value)))))
+  (when (and (not found) (= (type value) "table"))
+    ; The test above narrows value to `table`, which cannot be indexed: name it again.
+    (local object: {[any] any} (:: value any))
+    (local items schema.items)
+    (local required: (| [string] nil) schema.required)
+    (local properties: {[string] any} (or schema.properties {}))
+    (local extra schema.additionalProperties)
+    (when (and (= (type items) "table") (sequence? object))
+      (each [i item (ipairs object) &until found]
+        (set found (check items item (.. path "[" i "]")))))
+    (when (= (type required) "table")
+      (each [_ key (ipairs required) &until found]
+        (when (= nil (. object key))
+          (set found (.. (child path key) " is required")))))
+    (each [_ key (ipairs (sorted-keys properties)) &until found]
+      (local field (. object key))
+      (when (~= field nil)
+        (set found (check (. properties key) field (child path key)))))
+    (when (and (~= extra nil) (not (sequence? object)))
+      (each [_ key (ipairs (sorted-keys object)) &until found]
+        (when (= nil (. properties key))
+          (if (= extra false)
+              (set found (.. (child path key) " is not allowed"))
+              (= (type extra) "table")
+              (set found (check extra (. object key) (child path key))))))))
+  found)
+
+(fn M.validate [schema: {[string] any} value: any] -> string?
+  "Nil if `value` matches `schema`, or a message for the first problem, such as
+\"days: expected number, got string\" or \"point.x is required\"."
+  (check schema value ""))
+
+M

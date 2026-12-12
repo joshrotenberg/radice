@@ -1,0 +1,64 @@
+(import-macros :@taro/test)
+(local schema (require :../src/radice/schema))
+
+(local validate schema.validate)
+
+(deftest types
+  (testing "scalars"
+    (assert-eq nil (validate {:type "string"} "a"))
+    (assert-eq nil (validate {:type "number"} 1.5))
+    (assert-eq nil (validate {:type "boolean"} false))
+    (assert-eq "expected string, got number" (validate {:type "string"} 1))
+    (assert-eq "expected number, got null" (validate {:type "number"} nil))
+    (assert-eq "expected integer, got number" (validate {:type "integer"} 1.5)))
+  (testing "arrays and objects"
+    (assert-eq nil (validate {:type "array"} [1 2]))
+    (assert-eq nil (validate {:type "object"} {:a 1}))
+    (assert-eq "expected array, got object" (validate {:type "array"} {:a 1}))
+    (assert-eq "expected object, got array" (validate {:type "object"} [1])))
+  (testing "an empty table is both, since serde decodes [] and {} alike"
+    (assert-eq nil (validate {:type "array"} {}))
+    (assert-eq nil (validate {:type "object"} [])))
+  (testing "a list of types"
+    (assert-eq nil (validate {:type ["string" "number"]} 1))
+    (assert-eq "expected string or number, got boolean"
+               (validate {:type ["string" "number"]} true))))
+
+(deftest literals
+  (assert-eq nil (validate {:const "fast"} "fast"))
+  (assert-eq "expected \"fast\"" (validate {:const "fast"} "slow"))
+  (assert-eq nil (validate {:enum ["red" "green"]} "red"))
+  (assert-eq "expected one of \"red\", \"green\", got \"blue\""
+             (validate {:enum ["red" "green"]} "blue"))
+  (assert-eq nil (validate {:anyOf [{:type "string"} {:type "number"}]} 3))
+  (assert-eq "expected string or number, got boolean"
+             (validate {:anyOf [{:type "string"} {:type "number"}]} true)))
+
+(deftest nesting
+  (local point {:type "object"
+                :properties {:x {:type "number"} :y {:type "number"} :label {:type "string"}}
+                :required ["x" "y"]})
+  (local args {:type "object"
+               :properties {:point point
+                            :tags {:type "array" :items {:type "string"}}
+                            :scores {:type "object" :additionalProperties {:type "number"}}}
+               :required ["point"]})
+  (testing "valid"
+    (assert-eq nil (validate args {:point {:x 1 :y 2} :tags ["a"] :scores {:a 1}}))
+    (assert-eq nil (validate args {:point {:x 1 :y 2 :extra true}})))
+  (testing "a missing field names its path"
+    (assert-eq "point is required" (validate args {}))
+    (assert-eq "point.y is required" (validate args {:point {:x 1}})))
+  (testing "a wrong field names its path"
+    (assert-eq "point.label: expected string, got boolean"
+               (validate args {:point {:x 1 :y 2 :label true}}))
+    (assert-eq "tags[2]: expected string, got number" (validate args {:point {:x 1 :y 2} :tags ["a" 2]}))
+    (assert-eq "scores.b: expected number, got string"
+               (validate args {:point {:x 1 :y 2} :scores {:a 1 :b "x"}})))
+  (testing "additionalProperties false"
+    (assert-eq "z is not allowed"
+               (validate {:type "object" :properties {:a {}} :additionalProperties false} {:a 1 :z 2}))))
+
+(deftest unknown-keywords
+  (assert-eq nil (validate {:type "string" :pattern "^a" :minLength 3} "b"))
+  (assert-eq nil (validate {} {:anything [1 2]})))

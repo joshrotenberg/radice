@@ -9,3 +9,9 @@
 {"error":{"code":-32600,"message":"Invalid Request"},"id":8,"jsonrpc":"2.0"}
 {"error":{"code":-32600,"message":"Invalid Request"},"id":null,"jsonrpc":"2.0"}
 {"error":{"code":-32601,"message":"Method not found: resources/list"},"id":9,"jsonrpc":"2.0"}
+{"id":10,"jsonrpc":"2.0","result":{"content":[{"text":"Invalid arguments: flag is required","type":"text"}],"isError":true}}
+{"id":11,"jsonrpc":"2.0","result":{"content":[{"text":"Invalid arguments: tags[2]: expected string, got number","type":"text"}],"isError":true}}
+{"id":12,"jsonrpc":"2.0","result":{"content":[{"text":"Invalid arguments: point.y is required","type":"text"}],"isError":true}}
+{"id":13,"jsonrpc":"2.0","result":{"content":[{"text":"Invalid arguments: color: expected one of \"red\", \"green\", got \"blue\"","type":"text"}],"isError":true}}
+{"id":14,"jsonrpc":"2.0","result":{"content":[{"text":"Invalid arguments: either: expected string or number, got boolean","type":"text"}],"isError":true}}
+{"error":{"code":-32602,"message":"Invalid params: arguments must be an object"},"id":15,"jsonrpc":"2.0"}

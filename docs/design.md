@@ -24,6 +24,7 @@ radice is a library for writing [MCP](https://modelcontextprotocol.io) servers i
 | `src/radice/server.taro` | Dispatch for `initialize`, `ping`, `tools/list`, `tools/call`; JSON-RPC errors |
 | `src/radice/stdio.taro` | Newline-delimited stdio transport |
 | `src/radice/json.taro` | Encoder with `json.null` and `json.array`; decoding through `serde` |
+| `src/radice/schema.taro` | `validate`: checks tool arguments against an input schema |
 | `src/radice/macros.taro` | `deftool`, loaded with `import-macros` |
 
 Public fields use snake_case (`serve_stdio`), because `(fn M.serve-stdio ...)` is rejected by the compiler ([taro#107](https://github.com/joshrotenberg/taro/issues/107)) and snake_case is what a Luau caller can write.
@@ -54,7 +55,7 @@ expands to a local `forecast` bound to a `Tool` whose `call` binds each paramete
 | `(\| A B)` | `{"anyOf": [A, B]}` |
 | `any`, `unknown`, no annotation | `{}`; not required, since both admit nil |
 
-A string after a parameter's type is its `description`. A tool's result becomes one text content item: strings as they are, other values encoded as JSON. An error raised by the body becomes a result with `isError: true` and the message as text, as MCP specifies for tool errors.
+A string after a parameter's type is its `description`. Before `call`, `tools/call` checks the arguments against `inputSchema` with `radice.schema`, which understands the keywords above and ignores others. A mismatch gives a tool result with `isError: true` and a message such as `Invalid arguments: point.y is required`, as the 2025-11-25 revision specifies for input validation (SEP-1303), so the model can correct the call; the body does not run. Arguments that are not an object give JSON-RPC error -32602. A tool's result becomes one text content item: strings as they are, other values encoded as JSON. An error raised by the body becomes a result with `isError: true` and the message as text, as MCP specifies for tool errors.
 
 Limits of deriving from syntax:
 
@@ -71,7 +72,7 @@ The stub speaks the initialize-era revisions, `2025-11-25` and `2025-06-18`. `in
 | Phase | Work |
 | --- | --- |
 | 1, this scaffold | stdio, `initialize`, `ping`, `tools/list`, `tools/call`, `deftool` |
-| 2 | Validate arguments against the derived schema before `call`; `outputSchema` and structured content from return types; `notifications/cancelled`, progress and logging |
+| 2 | Validate arguments against the derived schema before `call` (done); `outputSchema` and structured content from return types; `notifications/cancelled`, progress and logging |
 | 3 | Resources and prompts: `defresource`, `defprompt`, `resources/list`, `resources/read`, `prompts/list`, `prompts/get` |
 | 4 | Streamable HTTP through `@lune/net`, reusing `handle` |
 | 5 | The `2026-07-28` dialect; pagination; a client |
@@ -79,8 +80,7 @@ The stub speaks the initialize-era revisions, `2025-11-25` and `2025-06-18`. `in
 ## Known gaps in the stub
 
 - Requests are handled one at a time, in order, and `stdio.readLine` blocks. Concurrent handling with `@lune/task` comes with cancellation in phase 2.
-- `serde.decode` turns `null` into a missing key and `[]` into `{}`. A request whose `id` is `null` is treated as a notification, and arguments that are `null` read as absent.
-- Arguments are not validated, so a tool body sees whatever the client sent.
+- `serde.decode` turns `null` into a missing key and `[]` into `{}`. A request whose `id` is `null` is treated as a notification, arguments that are `null` read as absent, and an empty table passes validation as either an array or an object.
 - `deftool` binds every parameter, so a parameter the body does not use gets a `LocalUnused` warning from `taro check` at the `deftool` call.
 
 ## Hooks for Taro work

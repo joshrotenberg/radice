@@ -2,6 +2,7 @@
 ; tools/call. Transport-independent: `handle` takes one decoded JSON-RPC message and
 ; gives the response to send, or nil for a notification.
 (local json (require :./json))
+(local schema (require :./schema))
 
 (export-type Tool {:name string
                    :description string
@@ -57,6 +58,18 @@
       (set found tool)))
   found)
 
+; Arguments that do not match the tool's input schema give a tool error, not a protocol
+; error, so the model can correct the call (2025-11-25, SEP-1303). Arguments that are not
+; an object make the request malformed.
+(fn call-tool [id: any tool: Tool arguments: any] -> Response
+  (if (~= (type arguments) "table")
+      (M.error id M.errors.invalid_params "Invalid params: arguments must be an object")
+      (case (schema.validate tool.inputSchema arguments)
+        problem (M.result id {:content (text-content (.. "Invalid arguments: " problem))
+                              :isError true})
+        _ (let [(ok value) (pcall tool.call arguments)]
+            (M.result id {:content (text-content (if ok value (tostring value))) :isError (not ok)})))))
+
 (fn M.handle [server: Server message: any] -> Response?
   (if (or (~= (type message) "table") (~= message.jsonrpc "2.0")
           (~= (type message.method) "string"))
@@ -69,9 +82,7 @@
           "ping" (M.result id {})
           "tools/list" (M.result id (list-tools server))
           "tools/call" (case (find-tool server params.name)
-                         tool (let [(ok value) (pcall tool.call (or params.arguments {}))]
-                                (M.result id {:content (text-content (if ok value (tostring value)))
-                                              :isError (not ok)}))
+                         tool (call-tool id tool (or params.arguments {}))
                          _ (M.error id M.errors.invalid_params
                                     (.. "Unknown tool: " (tostring params.name))))
           _ (when (~= id nil)

@@ -12,3 +12,9 @@
 
 {"jsonrpc":"2.0","method":"notifications/unknown"}
 {"jsonrpc":"2.0","id":9,"method":"resources/list"}
+{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"shapes","arguments":{"text":1}}}
+{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"shapes","arguments":{"text":"t","flag":true,"tags":["a",2],"point":{"x":1,"y":2},"scores":{},"color":"red","mode":"fast","either":3}}}
+{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"shapes","arguments":{"text":"t","flag":true,"tags":[],"point":{"x":1},"scores":{},"color":"red","mode":"fast","either":3}}}
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"shapes","arguments":{"text":"t","flag":true,"tags":[],"point":{"x":1,"y":2},"scores":{"a":"x"},"color":"blue","mode":"fast","either":3}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"shapes","arguments":{"text":"t","flag":true,"tags":[],"point":{"x":1,"y":2},"scores":{},"color":"red","mode":"slow","either":true}}}
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"echo","arguments":"nope"}}
