@@ -1,6 +1,7 @@
 ; Request dispatch for initialize-era MCP clients: initialize, ping, tools/list and
 ; tools/call. Transport-independent: `handle` takes one decoded JSON-RPC message and
 ; gives the response to send, or nil for a notification.
+(local core (require :@taro/core))
 (local json (require :./json))
 (local schema (require :./schema))
 
@@ -36,11 +37,9 @@
 
 (fn initialize [server: Server params: {[string] any}] -> {[string] any}
   (local requested params.protocolVersion)
-  (var version (. M.protocol_versions 1))
-  (each [_ v (ipairs M.protocol_versions)]
-    (when (= v requested)
-      (set version v)))
-  {:protocolVersion version
+  {:protocolVersion (or (core.some (fn [v: string] -> string? (if (= v requested) v nil))
+                                   M.protocol_versions)
+                        (. M.protocol_versions 1))
    :capabilities {:tools {}}
    :serverInfo {:name server.name :version server.version}
    :instructions server.instructions})
@@ -52,11 +51,7 @@
                          :inputSchema tool.inputSchema}))})
 
 (fn find-tool [server: Server name: any] -> Tool?
-  (var found: Tool? nil)
-  (each [_ tool (ipairs server.tools) &until found]
-    (when (= tool.name name)
-      (set found tool)))
-  found)
+  (core.some (fn [tool: Tool] -> Tool? (if (= tool.name name) tool nil)) server.tools))
 
 ; Arguments that do not match the tool's input schema give a tool error, not a protocol
 ; error, so the model can correct the call (2025-11-25, SEP-1303). Arguments that are not

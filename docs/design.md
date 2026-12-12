@@ -87,10 +87,9 @@ The stub speaks the initialize-era revisions, `2025-11-25` and `2025-06-18`. `in
 
 | Taro issue | Effect on radice |
 | --- | --- |
-| [#92](https://github.com/joshrotenberg/taro/issues/92) core library (merged) | Replace the loops in `server.find-tool` (first match), `json.sequence?` and the key sort in `json.encode` (keys, sort) |
 | [#111](https://github.com/joshrotenberg/taro/issues/111) depending on a library | Let users require radice without a relative path |
 
-`taro test` ([#91](https://github.com/joshrotenberg/taro/issues/91)), `taro task` ([#96](https://github.com/joshrotenberg/taro/issues/96)) and running a file by default ([#102](https://github.com/joshrotenberg/taro/issues/102)) are in use.
+`@taro/core` ([#92](https://github.com/joshrotenberg/taro/issues/92)), `taro test` ([#91](https://github.com/joshrotenberg/taro/issues/91)), `taro task` ([#96](https://github.com/joshrotenberg/taro/issues/96)) and running a file by default ([#102](https://github.com/joshrotenberg/taro/issues/102)) are in use.
 
 ## Open questions
 
