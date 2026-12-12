@@ -18,7 +18,7 @@ git clone https://github.com/joshrotenberg/taro.git ../taro
 git -C ../taro checkout "$(sed -n 's/^  TARO_REF: //p' .github/workflows/ci.yml)"
 (cd ../taro && lune run scripts/bundle.luau dist/taro.luau && lune build dist/taro.luau -o dist/taro)
 export PATH="$PWD/../taro/dist:$PATH"
-taro run tasks.taro ci
+taro task ci
 ```
 
 Once 0.2.0 is released, Taro moves into `rokit.toml` and the build step goes away.
@@ -40,7 +40,7 @@ git config core.hooksPath .githooks
 | `src/radice/macros.taro` | `deftool`, read with `import-macros` |
 | `examples/` | Runnable servers, each covered by a transcript |
 | `tests/stdio/` | Transcripts: `<name>.in.jsonl` is sent to a server, `<name>.out.jsonl` is the exact expected output |
-| `tasks.taro` | Project tasks; `taro run tasks.taro` lists them |
+| `tasks.taro` | Project tasks; `taro tasks` lists them |
 | `docs/design.md` | Design, phases and open questions |
 | `docs/taro-friction.md` | Taro gaps and doc holes, each with its Taro issue |
 
@@ -49,25 +49,26 @@ git config core.hooksPath .githooks
 Run these before every push. CI runs the same task.
 
 ```sh
-taro run tasks.taro ci
+taro task ci
 ```
 
 | Task | Runs |
 | --- | --- |
 | `fmt` | `taro fmt --check` on `src`, `examples`, `tests` and `tasks.taro` |
 | `check` | `taro check` on the same paths: strict `luau-analyze` |
-| `test` | Each transcript in `tests/stdio/` against its server |
+| `test` | The unit tests in `tests/*_test.taro` with `taro test`, then each transcript in `tests/stdio/` against its server |
 | `ci` | `fmt`, `check`, `test` |
 
-Format with `taro fmt <path>`. After a change that is meant to alter protocol output, run `taro run tasks.taro bless` to rewrite the expected transcripts, and review the diff before committing.
+Format with `taro fmt <path>`. After a change that is meant to alter protocol output, run `taro task bless` to rewrite the expected transcripts, and review the diff before committing.
 
 ## Changes
 
 - Open or find an issue first for anything larger than a bug fix.
 - Cover new protocol behavior with transcript lines in `tests/stdio/`. Write the `.in.jsonl` lines by hand.
+- Cover library functions with unit tests in `tests/*_test.taro`.
 - Keep `docs/design.md` current when the design or the phases change.
 - When Taro gets in the way, record it in `docs/taro-friction.md` and file an issue on [joshrotenberg/taro](https://github.com/joshrotenberg/taro/issues): what you tried, what happened, what you expected. Link the issue from any workaround in the code.
-- Do not build local replacements for planned Taro features (`taro test`, the core library, the task runner). Use the hooks listed in `docs/design.md`.
+- Use Taro's own tools rather than local replacements: `taro test`, `taro task` and the core library `@taro/core`. Planned Taro work that radice waits on is listed under hooks in `docs/design.md`.
 
 ## Commits and pull requests
 

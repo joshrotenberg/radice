@@ -9,7 +9,7 @@ env:
   # No Taro release includes `taro check` with Lune types yet (joshrotenberg/taro#99,
   # due in 0.2.0), so Taro is built from this commit. Once 0.2.0 is out, add it to
   # rokit.toml and drop this step.
-  TARO_REF: 5bf758b0590ec127b5662428e2dd3be9ba85187d
+  TARO_REF: 2e0fa0f78c90d0aebb97fb32ce009d6d467155a0
 
 jobs:
   ci:
@@ -37,4 +37,4 @@ jobs:
           lune build dist/taro.luau -o "$HOME/bin/taro"
           "$HOME/bin/taro" --version
       - name: Gates
-        run: taro run tasks.taro ci
+        run: taro task ci

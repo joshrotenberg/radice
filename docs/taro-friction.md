@@ -1,21 +1,28 @@
 # Taro friction log
 
-Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while building radice, learning Taro only from its repository docs. Each filed item links its issue; the workaround column says what radice does until it is resolved. Taro was at commit `5bf758b` (after 0.1.0, before 0.2.0).
+Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while building radice, learning Taro only from its repository docs. Each filed item links its issue; the workaround column says what radice does until it is resolved. The log started at Taro commit `5bf758b`; CI now builds `2e0fa0f` (both after 0.1.0, before 0.2.0).
 
 ## Filed
 
 | Issue | Gap | Kind | Workaround in radice |
 | --- | --- | --- | --- |
 | [taro#104](https://github.com/joshrotenberg/taro/issues/104) | A macro that returns a form table built by hand crashes the compiler (`src/taro:260: attempt to concatenate nil with string`) | Bug | `deftool` builds every form with quasiquote and `,@` |
-| [taro#105](https://github.com/joshrotenberg/taro/issues/105) | An error caught with `pcall` under `taro run` reports the generated Luau line under the `.taro` name | Bug | None; tool error messages sent to clients carry Luau lines |
-| [taro#106](https://github.com/joshrotenberg/taro/issues/106) | A tail `case` whose branches end in calls returning no values fails `taro check` (`Expected this to be '()', but got 'nil'`) | Bug | `main` in `tasks.taro` ends with an explicit `nil` |
+| [taro#106](https://github.com/joshrotenberg/taro/issues/106) | A tail `case` whose branches end in calls returning no values fails `taro check` (`Expected this to be '()', but got 'nil'`) | Bug | None in use; the `tasks.taro` prelude that needed it is gone |
 | [taro#107](https://github.com/joshrotenberg/taro/issues/107) | `(fn M.handle-line ...)` is rejected; undocumented, and it blocks names like `starts-with?` proposed in taro#92 | Language, docs | Exported functions are snake_case |
-| [taro#108](https://github.com/joshrotenberg/taro/issues/108) | `[T]?` is not an optional type; the error points at the record, and `taro fmt` rewrites it to `[T] ?` | Bug, docs | `(\| [string] nil)` in `tasks.taro` |
+| [taro#108](https://github.com/joshrotenberg/taro/issues/108) | `[T]?` is not an optional type; the error points at the record, and `taro fmt` rewrites it to `[T] ?` | Bug, docs | None in use; write `(\| [T] nil)` |
 | [taro#109](https://github.com/joshrotenberg/taro/issues/109) | `taro fmt` indents the bodies of user macros (`deftool`, `task`) as call arguments | Tooling | Keep the formatter's layout |
-| [taro#110](https://github.com/joshrotenberg/taro/issues/110) | `taro fmt` and `taro check` take one path each | Tooling | The `fmt` and `check` tasks loop over paths |
 | [taro#111](https://github.com/joshrotenberg/taro/issues/111) | No way to depend on a Taro library from another project | Tooling | Examples and tests use relative paths into `src/` |
 | [taro#112](https://github.com/joshrotenberg/taro/issues/112) | The reference does not say how `name: T`, keywords and literals appear as forms in a macro | Docs | Probed with `view` and a form walker |
 | [taro#103](https://github.com/joshrotenberg/taro/issues/103) (comment) | No documented project layout or setup for a project that is not Taro itself | Docs, tooling | This repository's layout, reported on the `taro new` issue |
+| [taro#139](https://github.com/joshrotenberg/taro/issues/139) | `taro task` prints nothing for the tasks it runs, and `sh!` does not show the command, so a CI log does not say which task or command failed | Tooling | None |
+
+## Fixed
+
+| Issue | Gap | Fixed in |
+| --- | --- | --- |
+| [taro#105](https://github.com/joshrotenberg/taro/issues/105) | An error caught with `pcall` reported the generated Luau line under the `.taro` name | taro#134 |
+| [taro#110](https://github.com/joshrotenberg/taro/issues/110) | `taro fmt` and `taro check` took one path each | taro#119 |
+| [taro#91](https://github.com/joshrotenberg/taro/issues/91), [taro#96](https://github.com/joshrotenberg/taro/issues/96) | No `taro test` and no task runner, so `tasks.taro` carried its own `task` macro. A `tasks.taro` that still defines `task` now fails with `macro task is already defined` | taro#113, taro#118 |
 
 ## Not filed
 

@@ -83,15 +83,14 @@ The stub speaks the initialize-era revisions, `2025-11-25` and `2025-06-18`. `in
 - Arguments are not validated, so a tool body sees whatever the client sent.
 - `deftool` binds every parameter, so a parameter the body does not use gets a `LocalUnused` warning from `taro check` at the `deftool` call.
 
-## Hooks for unmerged Taro work
+## Hooks for Taro work
 
 | Taro issue | Effect on radice |
 | --- | --- |
-| [#91](https://github.com/joshrotenberg/taro/issues/91) `taro test` | Unit tests go in `tests/*_test.taro`; the `test` task runs `taro test tests` next to the stdio transcripts |
-| [#92](https://github.com/joshrotenberg/taro/issues/92) core library | Replace the loops in `server.find-tool` (first match), `json.sequence?` and the key sort in `json.encode` (keys, sort), and `run-task` in `tasks.taro` (first match) |
-| [#91](https://github.com/joshrotenberg/taro/issues/91), [#92](https://github.com/joshrotenberg/taro/issues/92) bundled modules | The same resolver could let users require radice without a relative path |
-| [#96](https://github.com/joshrotenberg/taro/issues/96) task runner | Delete the prelude in `tasks.taro`; run `taro task ci` |
-| [#102](https://github.com/joshrotenberg/taro/issues/102) run by default | `taro examples/hello/server.taro` will run the server instead of printing Luau; update the README |
+| [#92](https://github.com/joshrotenberg/taro/issues/92) core library (merged) | Replace the loops in `server.find-tool` (first match), `json.sequence?` and the key sort in `json.encode` (keys, sort) |
+| [#111](https://github.com/joshrotenberg/taro/issues/111) depending on a library | Let users require radice without a relative path |
+
+`taro test` ([#91](https://github.com/joshrotenberg/taro/issues/91)), `taro task` ([#96](https://github.com/joshrotenberg/taro/issues/96)) and running a file by default ([#102](https://github.com/joshrotenberg/taro/issues/102)) are in use.
 
 ## Open questions
 
