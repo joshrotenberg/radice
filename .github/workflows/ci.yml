@@ -9,7 +9,7 @@ env:
   # No Taro release includes `taro check` with Lune types yet (joshrotenberg/taro#99,
   # due in 0.2.0), so Taro is built from this commit. Once 0.2.0 is out, add it to
   # rokit.toml and drop this step.
-  TARO_REF: c9a9b18dd4609c99ba82dbf9eb023c2d06a415c0
+  TARO_REF: df757c562109cbece9a87a3602550c10d014aea5
 
 jobs:
   ci:
