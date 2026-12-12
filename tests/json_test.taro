@@ -1,0 +1,35 @@
+(import-macros :@taro/test)
+(local json (require :../src/radice/json))
+
+(deftest scalars
+  (assert-eq "null" (json.encode nil))
+  (assert-eq "null" (json.encode json.null))
+  (assert-eq "true" (json.encode true))
+  (assert-eq "42" (json.encode 42))
+  (assert-eq "-7" (json.encode -7))
+  (assert-eq "0.5" (json.encode 0.5)))
+
+(deftest strings
+  (assert-eq "\"plain\"" (json.encode "plain"))
+  (assert-eq "\"a\\\"b\\\\c\"" (json.encode "a\"b\\c"))
+  (assert-eq "\"line\\nnext\\ttab\"" (json.encode "line\nnext\ttab"))
+  (assert-eq "\"\\u0001\"" (json.encode "\1")))
+
+(deftest tables
+  (testing "a sequence is an array"
+    (assert-eq "[1,2,3]" (json.encode [1 2 3])))
+  (testing "an empty table is an object unless marked"
+    (assert-eq "{}" (json.encode {}))
+    (assert-eq "[]" (json.encode (json.array []))))
+  (testing "object keys are sorted"
+    (assert-eq "{\"a\":1,\"b\":[true],\"c\":{\"d\":null}}"
+               (json.encode {:c {:d json.null} :a 1 :b [true]}))))
+
+(deftest errors
+  (assert-not (pcall json.encode (/ 0 0)))
+  (assert-not (pcall json.encode math.huge))
+  (assert-not (pcall json.encode print)))
+
+(deftest decode
+  (assert-eq {:jsonrpc "2.0" :id 1 :params {:name "x"}}
+             (json.decode "{\"jsonrpc\":\"2.0\",\"id\":1,\"params\":{\"name\":\"x\"}}")))

@@ -26,12 +26,12 @@ radice is a framework for [Model Context Protocol](https://modelcontextprotocol.
 radice needs Lune, Luau and a Taro build that includes `taro check` with Lune types; [CONTRIBUTING.md](CONTRIBUTING.md#setup) shows how to install them.
 
 ```sh
-taro run examples/hello/server.taro      # a stdio MCP server
-taro run tasks.taro                      # list the project tasks
-taro run tasks.taro ci                   # format check, strict type check, stdio transcripts
+taro examples/hello/server.taro          # a stdio MCP server
+taro tasks                               # list the project tasks
+taro task ci                             # format check, strict type check, unit tests, stdio transcripts
 ```
 
-To use the example from an MCP client, register the command `taro run examples/hello/server.taro`, with this repository as the working directory.
+To use the example from an MCP client, register the command `taro examples/hello/server.taro`, with this repository as the working directory.
 
 ## Layout
 
@@ -39,7 +39,7 @@ To use the example from an MCP client, register the command `taro run examples/h
 | --- | --- |
 | `src/radice/` | The library: dispatch, stdio transport, JSON encoding, `deftool` |
 | `examples/` | Runnable servers |
-| `tests/` | Stdio transcripts and their servers; unit tests once `taro test` exists |
+| `tests/` | Unit tests (`*_test.taro`), stdio transcripts and their servers |
 | `tasks.taro` | Project tasks: `fmt`, `check`, `test`, `bless`, `ci` |
 | `docs/design.md` | Design and phases |
 | `docs/taro-friction.md` | Taro gaps found while building radice, with their issues |

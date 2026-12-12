@@ -1,65 +1,7 @@
-#!/usr/bin/env -S taro run
-; Project tasks. `taro run tasks.taro` lists them; `taro run tasks.taro <task>` runs one
-; after its dependencies.
-;
-; The (task ...) form follows the proposal in joshrotenberg/taro#96. When `taro task`
-; lands, delete the prelude and run `taro task <task>` instead.
-(local fs (require :@lune/fs))
-(local process (require :@lune/process))
-(local stdio (require :@lune/stdio))
+; Project tasks. `taro tasks` lists them; `taro task <name>` runs one after its dependencies.
 
-; ---- prelude: delete when joshrotenberg/taro#96 lands ----
-
-(type-alias Task {:name string :opts {:depends (| [string] nil)} :doc string :run (-> [] any)})
-
-(local tasks: [Task] [])
-
-; (task :name "description" body ...) or (task :name {:depends [:other]} "description" body ...)
-(macro task [name ...]
-  (let [args [...]
-        opts (if (map? (. args 1)) (table.remove args 1) `{})
-        doc (table.remove args 1)]
-    `(table.insert tasks {:name ,name :opts ,opts :doc ,doc :run (fn [] ,@args)})))
-
-(fn sh [program: string ...: string]
-  "Run a command with inherited stdio; raise if it fails."
-  (stdio.ewrite (.. "$ " program " " (table.concat [...] " ") "\n"))
-  (local result (process.exec program [...] {:stdio :inherit}))
-  (when (not result.ok)
-    (error (.. program " exited with code " result.code) 0)))
-
-(fn run-task [name: string done: {[string] boolean} active: {[string] boolean}]
-  (var found: Task? nil)
-  (each [_ t (ipairs tasks) &until found]
-    (when (= t.name name)
-      (set found t)))
-  (when (= found nil)
-    (error (.. "unknown task: " name) 0))
-  (when (. active name)
-    (error (.. "task dependency cycle at " name) 0))
-  (when (not (. done name))
-    (set (. active name) true)
-    (each [_ dep (ipairs (or found.opts.depends []))]
-      (run-task dep done active))
-    (stdio.ewrite (.. "== " name "\n"))
-    (found.run)
-    (set (. active name) false)
-    (set (. done name) true)))
-
-; A tail `case` whose branches end in calls that return () fails `taro check`
-; (joshrotenberg/taro#106), so this ends in an explicit nil.
-(fn main [name: string?]
-  (if (= name nil)
-      (each [_ t (ipairs tasks)]
-        (print (string.format "%-8s %s" t.name t.doc)))
-      (let [(ok err) (pcall run-task name {} {})]
-        (when (not ok)
-          (stdio.ewrite (.. "error: " (tostring err) "\n"))
-          (process.exit 1))
-        (stdio.ewrite (.. "ok: " name "\n"))))
-  nil)
-
-; ---- end of prelude ----
+; The paths that `fmt` and `check` cover.
+(local sources ["src" "examples" "tests" "tasks.taro"])
 
 ; Each transcript pipes `input` into `server` and compares stdout with `expected`.
 (local transcripts [{:server "examples/hello/server.taro" :name "hello"}
@@ -89,22 +31,17 @@
   (when (> failed 0)
     (error (.. failed " transcript(s) failed") 0)))
 
-; One path per call: joshrotenberg/taro#110.
 (task :fmt "Check formatting"
-      (each [_ path (ipairs ["src" "examples" "tests" "tasks.taro"])]
-        (sh "taro" "fmt" "--check" path)))
+  (sh! "taro" "fmt" "--check" (table.unpack sources)))
 
 (task :check "Type-check in strict mode"
-      (each [_ path (ipairs ["src" "examples" "tests" "tasks.taro"])]
-        (sh "taro" "check" path)))
+  (sh! "taro" "check" (table.unpack sources)))
 
-; When joshrotenberg/taro#91 lands, also run `taro test tests` here.
-(task :test "Run the stdio transcripts"
-      (run-transcripts false))
+(task :test "Run the unit tests and the stdio transcripts"
+  (sh! "taro" "test" "tests")
+  (run-transcripts false))
 
 (task :bless "Rewrite the expected transcripts from the current output"
-      (run-transcripts true))
+  (run-transcripts true))
 
 (task :ci {:depends [:fmt :check :test]} "Every gate CI runs")
-
-(main ...)

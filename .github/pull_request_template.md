@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `taro run tasks.taro ci` passes
+- [ ] `taro task ci` passes
 - [ ] Transcripts or tests added for new behavior
 - [ ] `docs/design.md` updated if the design changed
 - [ ] New Taro gaps recorded in `docs/taro-friction.md` and filed on joshrotenberg/taro
