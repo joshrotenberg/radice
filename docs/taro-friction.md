@@ -1,6 +1,6 @@
 # Taro friction log
 
-Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while building radice, learning Taro only from its repository docs. Each filed item links its issue; the workaround column says what radice does until it is resolved. The log started at Taro commit `5bf758b`; CI now builds `df757c5` (both after 0.1.0, before 0.2.0).
+Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while building radice, learning Taro only from its repository docs. Each filed item links its issue; the workaround column says what radice does until it is resolved. The log started at Taro commit `5bf758b`; CI now builds `c7ce75c` (both after 0.1.0, before 0.2.0).
 
 ## Filed
 
