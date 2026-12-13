@@ -15,4 +15,4 @@
          [a: number b: number]
          (+ a b))
 
-(radice.serve_stdio {:name "hello" :version "0.1.0" :tools [greet add]})
+(radice.serve-stdio {:name "hello" :version "0.1.0" :tools [greet add]})

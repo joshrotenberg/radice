@@ -8,7 +8,6 @@ Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while 
 | --- | --- | --- | --- |
 | [taro#104](https://github.com/joshrotenberg/taro/issues/104) | A macro that returns a form table built by hand crashes the compiler (`src/taro:260: attempt to concatenate nil with string`) | Bug | `deftool` builds every form with quasiquote and `,@` |
 | [taro#106](https://github.com/joshrotenberg/taro/issues/106) | A tail `case` whose branches end in calls returning no values fails `taro check` (`Expected this to be '()', but got 'nil'`) | Bug | None in use; the `tasks.taro` prelude that needed it is gone |
-| [taro#107](https://github.com/joshrotenberg/taro/issues/107) | `(fn M.handle-line ...)` is rejected; undocumented, and it blocks names like `starts-with?` proposed in taro#92 | Language, docs | Exported functions are snake_case |
 | [taro#109](https://github.com/joshrotenberg/taro/issues/109) | `taro fmt` indents the bodies of user macros (`deftool`, `task`) as call arguments | Tooling | Keep the formatter's layout |
 | [taro#111](https://github.com/joshrotenberg/taro/issues/111) | No way to depend on a Taro library from another project | Tooling | Examples and tests use relative paths into `src/` |
 | [taro#112](https://github.com/joshrotenberg/taro/issues/112) | The reference does not say how `name: T`, keywords and literals appear as forms in a macro | Docs | Probed with `view` and a form walker |
@@ -24,6 +23,7 @@ Gaps and doc holes in [Taro](https://github.com/joshrotenberg/taro) found while 
 | [taro#141](https://github.com/joshrotenberg/taro/issues/141) | A `type` test on an `any` field narrows it to `table`, which fails `taro check`; undocumented. It is Luau's refinement, now in the reference's "Writing code that passes `check`", so `radice.schema` keeps reading fields into locals | taro#142 |
 | [taro#108](https://github.com/joshrotenberg/taro/issues/108) | `[T]?` was not an optional type; the error pointed at the record, and `taro fmt` rewrote it to `[T] ?`. It is now a reader error at the `?` that says to write `(\| T nil)`, which `radice.schema` does | taro#143 |
 | [taro#144](https://github.com/joshrotenberg/taro/issues/144) | A local bound to a table literal without an optional field is not the record type, and the diagnostic gives no reason; undocumented. It is Luau's inference, now in "Writing code that passes `check`", so `deftool` keeps giving `:outputSchema` as a typed `nil` | taro#145 |
+| [taro#107](https://github.com/joshrotenberg/taro/issues/107) | `(fn M.handle-line ...)` was rejected, which blocked names like `starts-with?` proposed in taro#92, so radice's exported names were snake_case. It now compiles to `M["handle-line"] = function`, and radice's names are kebab-case | taro#146 |
 | [taro#91](https://github.com/joshrotenberg/taro/issues/91), [taro#96](https://github.com/joshrotenberg/taro/issues/96) | No `taro test` and no task runner, so `tasks.taro` carried its own `task` macro. A `tasks.taro` that still defines `task` now fails with `macro task is already defined` | taro#113, taro#118 |
 
 ## Not filed

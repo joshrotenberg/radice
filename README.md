@@ -16,7 +16,7 @@ radice is a framework for [Model Context Protocol](https://modelcontextprotocol.
           excited: boolean? "End with an exclamation mark"]
          (.. "Hello, " name (if excited "!" ".")))
 
-(radice.serve_stdio {:name "hello" :version "0.1.0" :tools [greet]})
+(radice.serve-stdio {:name "hello" :version "0.1.0" :tools [greet]})
 ```
 
 `deftool` derives the tool's input schema from the parameter types: `name` is a required string, and `excited` is an optional boolean because its type admits nil.
