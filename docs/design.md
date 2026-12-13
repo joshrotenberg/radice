@@ -20,14 +20,14 @@ radice is a library for writing [MCP](https://modelcontextprotocol.io) servers i
 
 | Module | Role |
 | --- | --- |
-| `src/radice/init.taro` | Public API: `serve_stdio`, `handle`, `json`, and the `Tool` and `Server` types |
+| `src/radice/init.taro` | Public API: `serve-stdio`, `handle`, `json`, and the `Tool` and `Server` types |
 | `src/radice/server.taro` | Dispatch for `initialize`, `ping`, `tools/list`, `tools/call`; JSON-RPC errors |
 | `src/radice/stdio.taro` | Newline-delimited stdio transport |
 | `src/radice/json.taro` | Encoder with `json.null` and `json.array`; decoding through `serde` |
 | `src/radice/schema.taro` | `validate`: checks tool arguments against an input schema |
 | `src/radice/macros.taro` | `deftool`, loaded with `import-macros` |
 
-Public fields use snake_case (`serve_stdio`), because `(fn M.serve-stdio ...)` is rejected by the compiler ([taro#107](https://github.com/joshrotenberg/taro/issues/107)) and snake_case is what a Luau caller can write.
+Public names are kebab-case (`serve-stdio`, `server.errors.invalid-params`), as in Taro's own libraries. A Luau caller indexes them with a string: `radice["serve-stdio"]`. Before [taro#107](https://github.com/joshrotenberg/taro/issues/107) was fixed, `(fn M.serve-stdio ...)` did not compile, so radice used snake_case.
 
 ## deftool
 

@@ -32,7 +32,6 @@ Taro is young and changes between releases. Learn it from its repository, not fr
 Pitfalls found so far, each recorded in [docs/taro-friction.md](docs/taro-friction.md):
 
 - Array types are `[T]`, not `{T}`. An optional array is `(| [T] nil)`; `[T]?` is not a type (taro#108).
-- `(fn M.name ...)` needs a Luau identifier, so public functions are snake_case (taro#107).
 - A function ending in a `case` whose branches end in calls that return nothing, such as `stdio.write`, fails `taro check`. End the function with `nil` (taro#106).
 - `taro fmt` indents the body of a user macro such as `deftool` like call arguments. Keep its output; the `fmt` gate requires it (taro#109).
 - Macros receive `name: T` as the symbol `name:` followed by the type form, and `:key` as a symbol whose value starts with `:` (taro#112). Build forms with quasiquote; a hand-built form table crashes the compiler (taro#104).

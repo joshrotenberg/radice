@@ -49,6 +49,6 @@
          -> {:count number}
          (:: {:count "many"} any))
 
-(radice.serve_stdio {:name "fixture"
+(radice.serve-stdio {:name "fixture"
                      :version "0.0.1"
                      :tools [fail echo shapes weather counts greet broken]})

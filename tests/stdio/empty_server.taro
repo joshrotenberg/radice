@@ -1,7 +1,7 @@
 ; A server with no tools, for the empty `tools` array and the instructions field.
 (local radice (require :../../src/radice))
 
-(radice.serve_stdio {:name "empty"
+(radice.serve-stdio {:name "empty"
                      :version "0.0.1"
                      :tools []
                      :instructions "Has no tools."})

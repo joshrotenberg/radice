@@ -6,11 +6,11 @@
 
 (local M {})
 
-(fn M.handle_line [srv: server.Server line: string] -> server.Response?
+(fn M.handle-line [srv: server.Server line: string] -> server.Response?
   (let [(ok message) (pcall json.decode line)]
     (if ok
         (server.handle srv message)
-        (server.error nil server.errors.parse_error "Parse error"))))
+        (server.error nil server.errors.parse-error "Parse error"))))
 
 (fn M.serve [srv: server.Server]
   "Serve `srv` until stdin closes."
@@ -18,7 +18,7 @@
   (while (~= line "")
     (local text (line:gsub "[\r\n]+$" ""))
     (when (~= text "")
-      (local response (M.handle_line srv text))
+      (local response (M.handle-line srv text))
       (when response
         (stdio.write (.. (json.encode response) "\n"))))
     (set line (stdio.readLine))))
